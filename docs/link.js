@@ -24,6 +24,8 @@ const kText = {
         serverTitle: "Bazarish server",
         pairTitle: "Device pairing",
         pairLead: "Open this link on the new device. The code is shown on the device where the account is already open.",
+        botsTitle: "Bot server",
+        botsLead: "Open this link in Bazarish on the device that will manage the server. It works once and for 10 minutes.",
         gatewayTitle: "External gateway",
         gatewayAddress: "Address",
         gatewayPath: "Path",
@@ -55,6 +57,8 @@ const kText = {
         serverTitle: "Сервер Bazarish",
         pairTitle: "Подключение устройства",
         pairLead: "Откройте ссылку на новом устройстве. Код показан на устройстве, где аккаунт уже открыт.",
+        botsTitle: "Сервер ботов",
+        botsLead: "Откройте ссылку в Bazarish на устройстве, с которого будете управлять сервером. Она действует один раз и 10 минут.",
         gatewayTitle: "Внешний шлюз",
         gatewayAddress: "Адрес",
         gatewayPath: "Путь",
@@ -86,6 +90,8 @@ const kText = {
         serverTitle: "Servidor de Bazarish",
         pairTitle: "Vinculación de dispositivo",
         pairLead: "Abre este enlace en el dispositivo nuevo. El código aparece en el dispositivo donde la cuenta ya está abierta.",
+        botsTitle: "Servidor de bots",
+        botsLead: "Abre este enlace en Bazarish en el dispositivo que administrará el servidor. Sirve una sola vez y durante 10 minutos.",
         gatewayTitle: "Pasarela externa",
         gatewayAddress: "Dirección",
         gatewayPath: "Ruta",
@@ -117,6 +123,8 @@ const kText = {
         serverTitle: "Bazarish 服务器",
         pairTitle: "设备配对",
         pairLead: "请在新设备上打开此链接。验证码显示在已打开该账户的设备上。",
+        botsTitle: "机器人服务器",
+        botsLead: "请在将要管理该服务器的设备上用 Bazarish 打开此链接。它只能使用一次，有效期 10 分钟。",
         gatewayTitle: "外部网关",
         gatewayAddress: "地址",
         gatewayPath: "路径",
@@ -148,6 +156,8 @@ const kText = {
         serverTitle: "خادم Bazarish",
         pairTitle: "ربط جهاز",
         pairLead: "افتح هذا الرابط على الجهاز الجديد. يظهر الرمز على الجهاز الذي فُتح عليه الحساب.",
+        botsTitle: "خادم البوتات",
+        botsLead: "افتح هذا الرابط في Bazarish على الجهاز الذي سيدير الخادم. يعمل مرة واحدة ولمدة 10 دقائق.",
         gatewayTitle: "بوابة خارجية",
         gatewayAddress: "العنوان",
         gatewayPath: "المسار",
@@ -309,6 +319,13 @@ function describeKind(link) {
             return { title: t("broken") };
         }
         return { title: t("pairTitle"), lead: t("pairLead"), rows: rowsOf(fields), openable: true };
+    }
+    if (kind === "bots") {
+        const host = first(fields, "d");
+        if (!host || !first(fields, "i")) {
+            return { title: t("broken") };
+        }
+        return { title: t("botsTitle"), lead: t("botsLead"), rows: [[t("destination"), host, true]], openable: true };
     }
     if (kind === "gateway") {
         const url = first(fields, "url");
