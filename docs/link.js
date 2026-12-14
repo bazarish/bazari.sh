@@ -25,7 +25,9 @@ const kText = {
         pairTitle: "Device pairing",
         pairLead: "Open this link on the new device. The code is shown on the device where the account is already open.",
         botsTitle: "Bot server",
-        botsLead: "Open this link in Bazarish on the device that will manage the server. It works once and for 10 minutes.",
+        adminLead: "Open this link in Bazarish on the device that will manage the server. It works once and for 10 minutes.",
+        gatewayAdminTitle: "Gateway management",
+        serverAdminTitle: "Server management",
         gatewayTitle: "External gateway",
         gatewayAddress: "Address",
         gatewayPath: "Path",
@@ -58,7 +60,9 @@ const kText = {
         pairTitle: "Подключение устройства",
         pairLead: "Откройте ссылку на новом устройстве. Код показан на устройстве, где аккаунт уже открыт.",
         botsTitle: "Сервер ботов",
-        botsLead: "Откройте ссылку в Bazarish на устройстве, с которого будете управлять сервером. Она действует один раз и 10 минут.",
+        adminLead: "Откройте ссылку в Bazarish на устройстве, с которого будете управлять сервером. Она действует один раз и 10 минут.",
+        gatewayAdminTitle: "Управление шлюзом",
+        serverAdminTitle: "Управление сервером",
         gatewayTitle: "Внешний шлюз",
         gatewayAddress: "Адрес",
         gatewayPath: "Путь",
@@ -91,7 +95,9 @@ const kText = {
         pairTitle: "Vinculación de dispositivo",
         pairLead: "Abre este enlace en el dispositivo nuevo. El código aparece en el dispositivo donde la cuenta ya está abierta.",
         botsTitle: "Servidor de bots",
-        botsLead: "Abre este enlace en Bazarish en el dispositivo que administrará el servidor. Sirve una sola vez y durante 10 minutos.",
+        adminLead: "Abre este enlace en Bazarish en el dispositivo que administrará el servidor. Sirve una sola vez y durante 10 minutos.",
+        gatewayAdminTitle: "Gestión de la pasarela",
+        serverAdminTitle: "Gestión del servidor",
         gatewayTitle: "Pasarela externa",
         gatewayAddress: "Dirección",
         gatewayPath: "Ruta",
@@ -124,7 +130,9 @@ const kText = {
         pairTitle: "设备配对",
         pairLead: "请在新设备上打开此链接。验证码显示在已打开该账户的设备上。",
         botsTitle: "机器人服务器",
-        botsLead: "请在将要管理该服务器的设备上用 Bazarish 打开此链接。它只能使用一次，有效期 10 分钟。",
+        adminLead: "请在将要管理该服务器的设备上用 Bazarish 打开此链接。它只能使用一次，有效期 10 分钟。",
+        gatewayAdminTitle: "网关管理",
+        serverAdminTitle: "服务器管理",
         gatewayTitle: "外部网关",
         gatewayAddress: "地址",
         gatewayPath: "路径",
@@ -157,7 +165,9 @@ const kText = {
         pairTitle: "ربط جهاز",
         pairLead: "افتح هذا الرابط على الجهاز الجديد. يظهر الرمز على الجهاز الذي فُتح عليه الحساب.",
         botsTitle: "خادم البوتات",
-        botsLead: "افتح هذا الرابط في Bazarish على الجهاز الذي سيدير الخادم. يعمل مرة واحدة ولمدة 10 دقائق.",
+        adminLead: "افتح هذا الرابط في Bazarish على الجهاز الذي سيدير الخادم. يعمل مرة واحدة ولمدة 10 دقائق.",
+        gatewayAdminTitle: "إدارة البوابة",
+        serverAdminTitle: "إدارة الخادم",
         gatewayTitle: "بوابة خارجية",
         gatewayAddress: "العنوان",
         gatewayPath: "المسار",
@@ -325,7 +335,19 @@ function describeKind(link) {
         if (!host || !first(fields, "i")) {
             return { title: t("broken") };
         }
-        return { title: t("botsTitle"), lead: t("botsLead"), rows: [[t("destination"), host, true]], openable: true };
+        return { title: t("botsTitle"), lead: t("adminLead"), rows: [[t("destination"), host, true]], openable: true };
+    }
+    if (kind === "gatewayadmin" || kind === "serveradmin") {
+        const host = first(fields, "d");
+        if (!host) {
+            return { title: t("broken") };
+        }
+        return {
+            title: t(kind === "gatewayadmin" ? "gatewayAdminTitle" : "serverAdminTitle"),
+            lead: first(fields, "i") ? t("adminLead") : "",
+            rows: [[t("destination"), host, true]],
+            openable: true,
+        };
     }
     if (kind === "gateway") {
         const url = first(fields, "url");
