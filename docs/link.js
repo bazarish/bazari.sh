@@ -300,6 +300,7 @@ function describe(link) {
 }
 
 const kManageLinkVersion = "1";
+const kFingerprint = /^[a-z2-7]{52}$/;
 
 function describeKind(link) {
     const query = link.indexOf("?");
@@ -335,7 +336,8 @@ function describeKind(link) {
     if (kind === "bots" || kind === "gatewayadmin" || kind === "serveradmin") {
         const host = first(fields, "dest");
         const invited = Boolean(first(fields, "invite"));
-        if (first(fields, "v") !== kManageLinkVersion || !host || (kind === "bots" && !invited)) {
+        if (first(fields, "v") !== kManageLinkVersion || !host || !kFingerprint.test(first(fields, "key"))
+            || (kind === "bots" && !invited)) {
             return { title: t("broken") };
         }
         const titles = { bots: "botsTitle", gatewayadmin: "gatewayAdminTitle", serveradmin: "serverAdminTitle" };
