@@ -299,6 +299,8 @@ function describe(link) {
     }
 }
 
+const kManageLinkVersion = "1";
+
 function describeKind(link) {
     const query = link.indexOf("?");
     if (query < 0) {
@@ -330,21 +332,16 @@ function describeKind(link) {
         }
         return { title: t("pairTitle"), lead: t("pairLead"), rows: rowsOf(fields), openable: true };
     }
-    if (kind === "bots") {
-        const host = first(fields, "d");
-        if (!host || !first(fields, "i")) {
+    if (kind === "bots" || kind === "gatewayadmin" || kind === "serveradmin") {
+        const host = first(fields, "dest");
+        const invited = Boolean(first(fields, "invite"));
+        if (first(fields, "v") !== kManageLinkVersion || !host || (kind === "bots" && !invited)) {
             return { title: t("broken") };
         }
-        return { title: t("botsTitle"), lead: t("adminLead"), rows: [[t("destination"), host, true]], openable: true };
-    }
-    if (kind === "gatewayadmin" || kind === "serveradmin") {
-        const host = first(fields, "d");
-        if (!host) {
-            return { title: t("broken") };
-        }
+        const titles = { bots: "botsTitle", gatewayadmin: "gatewayAdminTitle", serveradmin: "serverAdminTitle" };
         return {
-            title: t(kind === "gatewayadmin" ? "gatewayAdminTitle" : "serverAdminTitle"),
-            lead: first(fields, "i") ? t("adminLead") : "",
+            title: t(titles[kind]),
+            lead: invited ? t("adminLead") : "",
             rows: [[t("destination"), host, true]],
             openable: true,
         };
