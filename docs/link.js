@@ -31,6 +31,7 @@ const kText = {
         gatewayTitle: "External gateway",
         gatewayAddress: "Address",
         gatewayPath: "Path",
+        gatewayPin: "Certificate",
         key: "Key",
         signTitle: "Sign-in with a key",
         fingerprint: "Fingerprint",
@@ -66,6 +67,7 @@ const kText = {
         gatewayTitle: "Внешний шлюз",
         gatewayAddress: "Адрес",
         gatewayPath: "Путь",
+        gatewayPin: "Сертификат",
         key: "Ключ",
         signTitle: "Вход с ключом",
         fingerprint: "Отпечаток",
@@ -101,6 +103,7 @@ const kText = {
         gatewayTitle: "Pasarela externa",
         gatewayAddress: "Dirección",
         gatewayPath: "Ruta",
+        gatewayPin: "Certificado",
         key: "Clave",
         signTitle: "Inicio de sesión con clave",
         fingerprint: "Huella",
@@ -136,6 +139,7 @@ const kText = {
         gatewayTitle: "外部网关",
         gatewayAddress: "地址",
         gatewayPath: "路径",
+        gatewayPin: "证书",
         key: "密钥",
         signTitle: "使用密钥登录",
         fingerprint: "指纹",
@@ -171,6 +175,7 @@ const kText = {
         gatewayTitle: "بوابة خارجية",
         gatewayAddress: "العنوان",
         gatewayPath: "المسار",
+        gatewayPin: "الشهادة",
         key: "المفتاح",
         signTitle: "تسجيل الدخول بالمفتاح",
         fingerprint: "البصمة",
@@ -301,6 +306,7 @@ function describe(link) {
 
 const kManageLinkVersion = "1";
 const kFingerprint = /^[a-z2-7]{52}$/;
+const kCertificatePin = /^[0-9a-f]{64}$/;
 
 function describeKind(link) {
     const query = link.indexOf("?");
@@ -350,18 +356,20 @@ function describeKind(link) {
     }
     if (kind === "gateway") {
         const url = first(fields, "url");
-        if (!url || !first(fields, "fp")) {
+        const pin = first(fields, "pin");
+        if (!url || !first(fields, "fp")
+            || (fields.has("pin") && (!kCertificatePin.test(pin) || new URL(url).protocol !== "https:"))) {
             return { title: t("broken") };
         }
-        return {
-            title: t("gatewayTitle"),
-            rows: [
-                [t("gatewayAddress"), new URL(url).host, true],
-                [t("gatewayPath"), new URL(url).pathname, true],
-                [t("key"), first(fields, "fp"), true],
-            ],
-            openable: true,
-        };
+        const rows = [
+            [t("gatewayAddress"), new URL(url).host, true],
+            [t("gatewayPath"), new URL(url).pathname, true],
+            [t("key"), first(fields, "fp"), true],
+        ];
+        if (pin) {
+            rows.push([t("gatewayPin"), pin, true]);
+        }
+        return { title: t("gatewayTitle"), rows, openable: true };
     }
     if (kind === "sign") {
         return describeSign(fields);
